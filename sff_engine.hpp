@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <complex>
 #include <functional>
 #include <vector>
@@ -24,6 +25,25 @@ inline std::vector<double> compute(const std::vector<double>& energies, const st
     }
 
     return K;
+}
+
+struct Statistics {
+    std::vector<double> mean;
+    std::vector<double> standardError;
+};
+
+inline Statistics reduce(const std::vector<double>& sum, const std::vector<double>& sumSquares, int count) {
+    Statistics stats{std::vector<double>(sum.size()), std::vector<double>(sum.size())};
+    const double n = static_cast<double>(count);
+
+    for (size_t k = 0; k < sum.size(); ++k) {
+        stats.mean[k] = sum[k] / n;
+        const double variance = sumSquares[k] / n - stats.mean[k] * stats.mean[k];
+        const double stddev = std::sqrt(std::max(variance, 0.0));
+        stats.standardError[k] = stddev / std::sqrt(n);
+    }
+
+    return stats;
 }
 
 }

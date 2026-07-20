@@ -69,8 +69,9 @@ int main() {
     const std::vector<double> t = logSpace(TimeMin, TimeMax, TimePoints);
 
     std::vector<double> K(TimePoints, 0.0);
+    std::vector<double> K2(TimePoints, 0.0);
 
-    #pragma omp parallel for reduction(vec_plus:K)
+    #pragma omp parallel for reduction(vec_plus:K,K2)
     for (int window = 0; window < WindowCount; ++window) {
         const int offset = window * WindowSize;
         const double origin = unfolded[offset];
@@ -83,17 +84,16 @@ int main() {
         const std::vector<double> partial = sff::compute(shifted, t);
         for (int k = 0; k < TimePoints; ++k) {
             K[k] += partial[k];
+            K2[k] += partial[k] * partial[k];
         }
     }
 
-    for (double& value : K) {
-        value /= static_cast<double>(WindowCount);
-    }
+    const sff::Statistics stats = sff::reduce(K, K2, WindowCount);
 
     std::ofstream out("zeta_data.csv");
-    out << "t,K\n";
+    out << "t,K,K_sem\n";
     for (int k = 0; k < TimePoints; ++k) {
-        out << t[k] << "," << K[k] << "\n";
+        out << t[k] << "," << stats.mean[k] << "," << stats.standardError[k] << "\n";
     }
 
     std::cout << "Simulation complete: " << TimePoints << " points written to zeta_data.csv" << std::endl;
