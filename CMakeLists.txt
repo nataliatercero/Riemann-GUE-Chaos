@@ -29,3 +29,5 @@ FetchContent_MakeAvailable(eigen)
 
 add_executable(gue_poc main.cpp)
 target_link_libraries(gue_poc PRIVATE Eigen3::Eigen)
+
+add_executable(zeta_poc zeta_sff.cpp)
