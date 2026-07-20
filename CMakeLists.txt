@@ -13,6 +13,7 @@ if(MSVC)
     add_compile_options(/O2 /arch:AVX2)
 else()
     add_compile_options(-O3 -march=native)
+    add_link_options(-static-libgcc -static-libstdc++)
 endif()
 
 include(FetchContent)
