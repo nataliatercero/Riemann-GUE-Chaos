@@ -9,8 +9,8 @@
 
 using Complex = std::complex<double>;
 
-constexpr int MatrixSize = 200;
-constexpr int EnsembleSize = 50;
+constexpr int MatrixSize = 1000;
+constexpr int EnsembleSize = 100;
 constexpr int TimePoints = 200;
 constexpr double TimeMin = 0.1;
 constexpr double TimeMax = 100.0;

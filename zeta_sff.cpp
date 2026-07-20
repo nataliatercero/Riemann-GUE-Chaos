@@ -8,8 +8,8 @@
 constexpr double Pi = 3.14159265358979323846;
 constexpr double E = 2.71828182845904523536;
 
-constexpr int WindowSize = 200;
-constexpr int WindowCount = 50;
+constexpr int WindowSize = 1000;
+constexpr int WindowCount = 100;
 constexpr int TotalZeros = WindowSize * WindowCount;
 constexpr int TimePoints = 200;
 constexpr double TimeMin = 0.1;
