@@ -82,6 +82,22 @@ constants:
 `zeros.txt`. The theoretical plateau (`THEORETICAL_PLATEAU` in the notebook) must be
 kept in sync with `MatrixSize` / `WindowSize` when these change.
 
+## Results
+
+![Spectral Form Factor: GUE vs. Riemann Zeros](assets/sff_analysis.png)
+
+At $L = 1000$, $N = 100$, both curves reproduce the universal dip-ramp-plateau
+signature and saturate at the same value, $K(t) \to L = 1000$, marked by the dashed
+line. The GUE curve reaches the ramp later than the Riemann curve — a finite-$N$
+effect of averaging over only 100 samples/windows, not a discrepancy in the
+underlying statistics — but past $t \approx 40$ both series fluctuate around the same
+plateau and are statistically indistinguishable.
+
+This is the numerical signature the Montgomery-Odlyzko conjecture predicts: unfolded
+Riemann zeros show the same two-level spectral correlations as GUE eigenvalues, even
+though one sequence is deterministic (arising from the zeros of an analytic function)
+and the other is drawn from a random matrix ensemble.
+
 ## Performance notes
 
 - The ensemble loop in `main.cpp` and the window loop in `zeta_sff.cpp` are

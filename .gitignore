@@ -13,6 +13,7 @@ cmake-build-*/
 
 *.csv
 *.png
+!assets/*.png
 zeros.txt
 
 venv/
