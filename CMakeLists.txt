@@ -16,6 +16,8 @@ else()
     add_link_options(-static-libgcc -static-libstdc++)
 endif()
 
+find_package(OpenMP REQUIRED)
+
 include(FetchContent)
 FetchContent_Declare(
     eigen
@@ -28,6 +30,7 @@ set(EIGEN_BUILD_TESTING OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(eigen)
 
 add_executable(gue_poc main.cpp)
-target_link_libraries(gue_poc PRIVATE Eigen3::Eigen)
+target_link_libraries(gue_poc PRIVATE Eigen3::Eigen OpenMP::OpenMP_CXX)
 
 add_executable(zeta_poc zeta_sff.cpp)
+target_link_libraries(zeta_poc PRIVATE OpenMP::OpenMP_CXX)

@@ -1,9 +1,11 @@
+#include "sff_engine.hpp"
 #include <Eigen/Dense>
 #include <cmath>
 #include <complex>
 #include <fstream>
 #include <iostream>
 #include <random>
+#include <vector>
 
 using Complex = std::complex<double>;
 
@@ -26,7 +28,10 @@ Eigen::VectorXd logSpace(double start, double end, int points) {
     return t;
 }
 
-Eigen::MatrixXcd sampleGUE(std::mt19937& rng, std::normal_distribution<double>& dist) {
+Eigen::MatrixXcd sampleGUE(unsigned seed) {
+    std::mt19937 rng(seed);
+    std::normal_distribution<double> dist(0.0, 1.0);
+
     Eigen::MatrixXcd A(MatrixSize, MatrixSize);
 
     for (int col = 0; col < MatrixSize; ++col) {
@@ -38,37 +43,37 @@ Eigen::MatrixXcd sampleGUE(std::mt19937& rng, std::normal_distribution<double>& 
     return (A + A.adjoint()) / std::sqrt(2.0);
 }
 
-void accumulateSFF(const Eigen::VectorXd& eigenvalues, const Eigen::VectorXd& t, Eigen::VectorXd& K) {
-    const Eigen::VectorXcd phase = eigenvalues.cast<Complex>() * Complex(0.0, -1.0);
-
-    for (int k = 0; k < TimePoints; ++k) {
-        const Complex amplitude = (phase * t(k)).array().exp().sum();
-        K(k) += std::norm(amplitude);
-    }
-}
-
 int main() {
     std::cout << "Running GUE ensemble simulation (L=" << MatrixSize
               << ", N=" << EnsembleSize << ")" << std::endl;
 
-    std::mt19937 rng(std::random_device{}());
-    std::normal_distribution<double> dist(0.0, 1.0);
+    const Eigen::VectorXd tEigen = logSpace(TimeMin, TimeMax, TimePoints);
+    const std::vector<double> t(tEigen.data(), tEigen.data() + tEigen.size());
 
-    const Eigen::VectorXd t = logSpace(TimeMin, TimeMax, TimePoints);
-    Eigen::VectorXd K = Eigen::VectorXd::Zero(TimePoints);
+    std::vector<double> K(TimePoints, 0.0);
 
+    #pragma omp parallel for reduction(vec_plus:K)
     for (int sample = 0; sample < EnsembleSize; ++sample) {
-        const Eigen::MatrixXcd H = sampleGUE(rng, dist);
+        const Eigen::MatrixXcd H = sampleGUE(static_cast<unsigned>(sample));
         const Eigen::SelfAdjointEigenSolver<Eigen::MatrixXcd> solver(H);
-        accumulateSFF(solver.eigenvalues(), t, K);
+
+        const Eigen::VectorXd ev = solver.eigenvalues();
+        const std::vector<double> energies(ev.data(), ev.data() + ev.size());
+
+        const std::vector<double> partial = sff::compute(energies, t);
+        for (size_t k = 0; k < partial.size(); ++k) {
+            K[k] += partial[k];
+        }
     }
 
-    K /= static_cast<double>(EnsembleSize);
+    for (double& value : K) {
+        value /= static_cast<double>(EnsembleSize);
+    }
 
     std::ofstream file("sff_data.csv");
     file << "t,K\n";
     for (int k = 0; k < TimePoints; ++k) {
-        file << t(k) << "," << K(k) << "\n";
+        file << t[k] << "," << K[k] << "\n";
     }
 
     std::cout << "Simulation complete: " << TimePoints << " points written to sff_data.csv" << std::endl;

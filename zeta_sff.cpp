@@ -1,11 +1,9 @@
+#include "sff_engine.hpp"
 #include <cmath>
-#include <complex>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <vector>
-
-using Complex = std::complex<double>;
 
 constexpr double Pi = 3.14159265358979323846;
 constexpr double E = 2.71828182845904523536;
@@ -72,6 +70,7 @@ int main() {
 
     std::vector<double> K(TimePoints, 0.0);
 
+    #pragma omp parallel for reduction(vec_plus:K)
     for (int window = 0; window < WindowCount; ++window) {
         const int offset = window * WindowSize;
         const double origin = unfolded[offset];
@@ -81,12 +80,9 @@ int main() {
             shifted[n] = unfolded[offset + n] - origin;
         }
 
+        const std::vector<double> partial = sff::compute(shifted, t);
         for (int k = 0; k < TimePoints; ++k) {
-            Complex amplitude(0.0, 0.0);
-            for (int n = 0; n < WindowSize; ++n) {
-                amplitude += std::exp(Complex(0.0, -shifted[n] * t[k]));
-            }
-            K[k] += std::norm(amplitude);
+            K[k] += partial[k];
         }
     }
 
