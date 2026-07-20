@@ -23,6 +23,7 @@ FetchContent_Declare(
     eigen
     GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
     GIT_TAG 3.4.0
+    GIT_SHALLOW TRUE
 )
 set(EIGEN_BUILD_DOC OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
@@ -34,3 +35,7 @@ target_link_libraries(gue_poc PRIVATE Eigen3::Eigen OpenMP::OpenMP_CXX)
 
 add_executable(zeta_poc zeta_sff.cpp)
 target_link_libraries(zeta_poc PRIVATE OpenMP::OpenMP_CXX)
+
+enable_testing()
+add_executable(test_sff_engine tests/test_sff_engine.cpp)
+add_test(NAME sff_engine_tests COMMAND test_sff_engine)
